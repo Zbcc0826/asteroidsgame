@@ -32,26 +32,26 @@ class AsteroidsGame:
         """
         Initialize the game with the desired gameplay configuration.
 
-        config (ConfigParser object) optionally contains the necessary
-        gameplay parameters.
-        If config is not given, default values will be used.
-        All necessary fields must be present in the config file; no
-        handling is done for missing fields.
+        config (optional ConfigParser) overrides individual settings.
+        Missing sections and options use the built-in defaults.
         """
 
+        if config is None:
+            config = configparser.ConfigParser()
         self._config = config
 
-        if self._config is not None:
-            self._window_size = (int(config['DISPLAY']['width']),
-                                 int(config['DISPLAY']['height']))
-            self._frame_rate = int(config['DISPLAY']['frame rate'])
-            self._background_color = config['DISPLAY']['background color']
-            self._foreground_color = config['DISPLAY']['foreground color']
-        else:
-            self._window_size = AsteroidsGame.default_window_size
-            self._frame_rate = AsteroidsGame.default_frame_rate
-            self._background_color = AsteroidsGame.default_background_color
-            self._foreground_color = AsteroidsGame.default_foreground_color
+        width, height = self.default_window_size
+        self._window_size = (
+            config.getint('DISPLAY', 'width', fallback=width),
+            config.getint('DISPLAY', 'height', fallback=height))
+        self._frame_rate = config.getint(
+            'DISPLAY', 'frame rate', fallback=self.default_frame_rate)
+        self._background_color = config.get(
+            'DISPLAY', 'background color',
+            fallback=self.default_background_color)
+        self._foreground_color = config.get(
+            'DISPLAY', 'foreground color',
+            fallback=self.default_foreground_color)
 
         icon = pygame.image.load(str(PROJECT_DIR / "icon.png"))
         pygame.display.set_icon(icon)

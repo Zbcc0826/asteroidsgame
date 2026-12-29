@@ -1,3 +1,5 @@
+from configparser import ConfigParser
+
 import numpy
 import numpy.linalg
 import pygame
@@ -56,11 +58,8 @@ class Ship:
         color (tuple of ints) represents the RGB values of the color in
         which the ship should be drawn.
 
-        config (ConfigParser object) optionally contains the necessary
-        gameplay parameters.
-        If config is not given, default values will be used.
-        All necessary fields must be present in the config file; no
-        handling is done for missing fields.
+        config (optional ConfigParser) overrides individual settings.
+        Missing sections and options use the built-in defaults.
         """
 
         self._r_cm = numpy.array([position[0], position[1], 0])
@@ -69,22 +68,25 @@ class Ship:
         self._omega = numpy.array([0, 0, angular_velocity])
 
         self._color = color
+
+        if config is None:
+            config = ConfigParser()
         self._config = config
 
-        if config is not None:
-            self._length = int(config['SHIP']['length'])
-            self._width = int(config['SHIP']['width'])
-            self._edge_width = int(config['SHIP']['edge width'])
-            self._a = float(config['SHIP']['linear acceleration'])
-            self._alpha = float(config['SHIP']['angular acceleration'])
-            self._reload_period = float(config['SHIP']['reload period'])
-        else:
-            self._length = Ship.default_length
-            self._width = Ship.default_width
-            self._edge_width = Ship.default_edge_width
-            self._a = Ship.default_linear_acceleration
-            self._alpha = Ship.default_angular_acceleration
-            self._reload_period = Ship.default_reload_period
+        self._length = config.getint(
+            'SHIP', 'length', fallback=self.default_length)
+        self._width = config.getint(
+            'SHIP', 'width', fallback=self.default_width)
+        self._edge_width = config.getint(
+            'SHIP', 'edge width', fallback=self.default_edge_width)
+        self._a = config.getfloat(
+            'SHIP', 'linear acceleration',
+            fallback=self.default_linear_acceleration)
+        self._alpha = config.getfloat(
+            'SHIP', 'angular acceleration',
+            fallback=self.default_angular_acceleration)
+        self._reload_period = config.getfloat(
+            'SHIP', 'reload period', fallback=self.default_reload_period)
 
         vertices = [
             (self._length, self._width / 2),

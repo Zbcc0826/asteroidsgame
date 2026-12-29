@@ -1,3 +1,5 @@
+from configparser import ConfigParser
+
 import numpy
 import pygame
 
@@ -41,25 +43,23 @@ class Bullet:
         color (tuple of ints) represents the RGB values of the color in
         which the bullet should be drawn.
 
-        config (ConfigParser object) optionally contains the necessary
-        gameplay parameters.
-        If config is not given, default values will be used.
-        All necessary fields must be present in the config file; no
-        handling is done for missing fields.
+        config (optional ConfigParser) overrides individual settings.
+        Missing sections and options use the built-in defaults.
         """
 
         self._r = numpy.array(gun_position)
         self._color = color
+
+        if config is None:
+            config = ConfigParser()
         self._config = config
 
-        if config is not None:
-            self._diameter = int(config['BULLET']['diameter'])
-            self._muzzle_speed = float(config['BULLET']['muzzle speed'])
-            self._lifespan = float(config['BULLET']['lifespan'])
-        else:
-            self._diameter = Bullet.default_diameter
-            self._muzzle_speed = Bullet.default_muzzle_speed
-            self._lifespan = Bullet.default_lifespan
+        self._diameter = config.getint(
+            'BULLET', 'diameter', fallback=self.default_diameter)
+        self._muzzle_speed = config.getfloat(
+            'BULLET', 'muzzle speed', fallback=self.default_muzzle_speed)
+        self._lifespan = config.getfloat(
+            'BULLET', 'lifespan', fallback=self.default_lifespan)
 
         self._v = gun_velocity + self._muzzle_speed * gun_direction
 

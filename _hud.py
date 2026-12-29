@@ -1,3 +1,5 @@
+from configparser import ConfigParser
+
 import pygame
 
 
@@ -34,23 +36,21 @@ class TextCounter:
         color (tuple of ints) represents the RGB values of the color in
         which the counter should be drawn.
 
-        config (ConfigParser object) optionally contains the necessary
-        gameplay parameters.
-        If config is not given, default values will be used.
-        All necessary fields must be present in the config file; no
-        handling is done for missing fields.
+        config (optional ConfigParser) overrides individual settings.
+        Missing sections and options use the built-in defaults.
         """
 
         self._anchor = anchor
         self._location = location
         self._string = string
         self._color = color
+
+        if config is None:
+            config = ConfigParser()
         self._config = config
 
-        if config is not None:
-            self._font_height = int(config['HUD']['font height'])
-        else:
-            self._font_height = TextCounter.default_font_height
+        self._font_height = config.getint(
+            'HUD', 'font height', fallback=self.default_font_height)
 
         self._count = None
         self._image = None
@@ -138,21 +138,19 @@ class HorizontalGlyphCounter:
 
         initial_count (int) the initial value of the counter.
 
-        config (ConfigParser object) optionally contains the necessary
-        gameplay parameters.
-        If config is not given, default values will be used.
-        All necessary fields must be present in the config file; no
-        handling is done for missing fields.
+        config (optional ConfigParser) overrides individual settings.
+        Missing sections and options use the built-in defaults.
         """
         self._anchor = anchor
         self._location = location
         self.count = initial_count
+
+        if config is None:
+            config = ConfigParser()
         self._config = config
 
-        if config is not None:
-            self._scale = float(config['HUD']['glyph scale'])
-        else:
-            self._scale = HorizontalGlyphCounter.default_scale
+        self._scale = config.getfloat(
+            'HUD', 'glyph scale', fallback=self.default_scale)
 
         width, height = image.get_size()
         self._image = pygame.transform.smoothscale(

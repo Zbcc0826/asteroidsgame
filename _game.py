@@ -1,3 +1,5 @@
+from configparser import ConfigParser
+
 import pygame
 import numpy.linalg
 
@@ -37,28 +39,26 @@ class Game:
         foreground_color (tuple of ints) represents the RGB values of
         the color in which the game should be drawn.
 
-        config (ConfigParser object) optionally contains the necessary
-        gameplay parameters.
-        If config is not given, default values will be used.
-        All necessary fields must be present in the config file; no
-        handling is done for missing fields.
+        config (optional ConfigParser) overrides individual settings.
+        Missing sections and options use the built-in defaults.
         """
 
         self._window_size = window_size
         self._foreground_color = foreground_color
+
+        if config is None:
+            config = ConfigParser()
         self._config = config
 
-        if config is not None:
-            self._initial_lives = int(config['GAME']['initial lives'])
-            self._asteroids_count = int(config['GAME']['asteroids count'])
-            self._fragments_count = int(
-                config['GAME']['asteroid fragments count'])
-            self._respawn_period = float(config['GAME']['respawn period'])
-        else:
-            self._initial_lives = Game.default_initial_lives
-            self._asteroids_count = Game.default_asteroids_count
-            self._fragments_count = Game.default_fragments_count
-            self._respawn_period = Game.default_respawn_period
+        self._initial_lives = config.getint(
+            'GAME', 'initial lives', fallback=self.default_initial_lives)
+        self._asteroids_count = config.getint(
+            'GAME', 'asteroids count', fallback=self.default_asteroids_count)
+        self._fragments_count = config.getint(
+            'GAME', 'asteroid fragments count',
+            fallback=self.default_fragments_count)
+        self._respawn_period = config.getfloat(
+            'GAME', 'respawn period', fallback=self.default_respawn_period)
 
         self._ship_spawn_parameters = {
             'position': (self._window_size[0] / 2, self._window_size[1] / 2),
@@ -99,7 +99,8 @@ class Game:
             'nw',
             (0, 0),
             self._ship.prototype,
-            self._initial_lives - 1)
+            self._initial_lives - 1,
+            self._config)
 
         self._asteroids = self._spawn_asteroids()
         self._bullets = []

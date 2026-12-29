@@ -1,3 +1,5 @@
+from configparser import ConfigParser
+
 import numpy
 import numpy.linalg
 import numpy.random
@@ -45,19 +47,19 @@ class Asteroid:
         Randomly generate a diameter according to the configured
         distribution parameters.
 
-        config (ConfigParser object) optionally contains the necessary
-        gameplay parameters.
-        If config is not given, default values will be used.
-        All necessary fields must be present in the config file; no
-        handling is done for missing fields.
+        config (optional ConfigParser) overrides individual settings.
+        Missing sections and options use the built-in defaults.
         """
 
-        if config is not None:
-            d_min = int(config['ASTEROID']['minimum diameter'])
-            d_med = int(config['ASTEROID']['median diameter'])
-        else:
-            d_min = Asteroid.default_minimum_diameter
-            d_med = Asteroid.default_median_diameter
+        if config is None:
+            config = ConfigParser()
+
+        d_min = config.getint(
+            'ASTEROID', 'minimum diameter',
+            fallback=Asteroid.default_minimum_diameter)
+        d_med = config.getint(
+            'ASTEROID', 'median diameter',
+            fallback=Asteroid.default_median_diameter)
 
         beta = (d_med - d_min) / numpy.log(2)
         return rng.exponential(beta) + d_min
@@ -79,19 +81,19 @@ class Asteroid:
         Randomly generate a velocity according to the configured
         distribution parameters.
 
-        config (ConfigParser object) optionally contains the necessary
-        gameplay parameters.
-        If config is not given, default values will be used.
-        All necessary fields must be present in the config file; no
-        handling is done for missing fields.
+        config (optional ConfigParser) overrides individual settings.
+        Missing sections and options use the built-in defaults.
         """
 
-        if config is not None:
-            s_min = float(config['ASTEROID']['minimum speed'])
-            s_med = float(config['ASTEROID']['median speed'])
-        else:
-            s_min = Asteroid.default_minimum_speed
-            s_med = Asteroid.default_median_speed
+        if config is None:
+            config = ConfigParser()
+
+        s_min = config.getfloat(
+            'ASTEROID', 'minimum speed',
+            fallback=Asteroid.default_minimum_speed)
+        s_med = config.getfloat(
+            'ASTEROID', 'median speed',
+            fallback=Asteroid.default_median_speed)
 
         beta = (s_med - s_min) / numpy.log(2)
         speed = rng.exponential(beta) + s_min
@@ -116,30 +118,28 @@ class Asteroid:
         color (tuple of ints) represents the RGB values of the color in
         which the asteroid should be drawn.
 
-        config (ConfigParser object) optionally contains the necessary
-        gameplay parameters.
-        If config is not given, default values will be used.
-        All necessary fields must be present in the config file; no
-        handling is done for missing fields.
+        config (optional ConfigParser) overrides individual settings.
+        Missing sections and options use the built-in defaults.
         """
 
         self.diameter = diameter
         self._r = numpy.array(position)
         self._v = numpy.array(velocity)
         self._color = color
+
+        if config is None:
+            config = ConfigParser()
         self._config = config
 
-        if config is not None:
-            self._edge_width = int(config['ASTEROID']['edge width'])
-            self._area_ratio = float(config['ASTEROID']['area ratio'])
-            self._energy_ratio = float(config['ASTEROID']['energy ratio'])
-            self._minimum_diameter = int(
-                config['ASTEROID']['minimum diameter'])
-        else:
-            self._edge_width = Asteroid.default_edge_width
-            self._area_ratio = Asteroid.default_area_ratio
-            self._energy_ratio = Asteroid.default_energy_ratio
-            self._minimum_diameter = Asteroid.default_minimum_diameter
+        self._edge_width = config.getint(
+            'ASTEROID', 'edge width', fallback=self.default_edge_width)
+        self._area_ratio = config.getfloat(
+            'ASTEROID', 'area ratio', fallback=self.default_area_ratio)
+        self._energy_ratio = config.getfloat(
+            'ASTEROID', 'energy ratio', fallback=self.default_energy_ratio)
+        self._minimum_diameter = config.getint(
+            'ASTEROID', 'minimum diameter',
+            fallback=self.default_minimum_diameter)
 
         self._image = pygame.Surface((self.diameter, self.diameter))
         self._image.set_colorkey('black')

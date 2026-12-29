@@ -55,3 +55,24 @@ conda activate asteroids
 python -m pip install -r requirements.txt
 python asteroidsgame.py
 ```
+
+## Configuration
+
+The game reads `config.ini` next to `asteroidsgame.py`. Include only
+the settings you want to change. For example, the following file gives
+the player five lives and keeps all other settings at their built-in
+defaults.
+
+```ini
+[GAME]
+initial lives = 5
+```
+
+Missing sections and options use the defaults defined by each class.
+An empty or missing file has the same effect as passing an empty
+`ConfigParser` or omitting `config` in Python. The bundled file overrides
+some defaults. For example, it sets the HUD font height to 32 pixels,
+while the built-in default is 16.
+
+Explicit zeros are preserved. Invalid numeric values, including blank
+ones, still raise `ValueError` when the setting is read.
